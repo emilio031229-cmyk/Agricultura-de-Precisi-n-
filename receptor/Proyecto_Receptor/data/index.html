@@ -1,0 +1,257 @@
+<!DOCTYPE HTML>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Sensores</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <style>
+    :root {
+      --primary: #2f4468;
+      --text: #333;
+      --bg: #f5f7fa;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg);
+      height: 100vh;
+      overflow: hidden;
+      padding: 8px;
+    }
+    
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .header {
+      background-color: var(--primary);
+      color: white;
+      padding: 10px;
+      text-align: center;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 8px;
+      height: calc(100% - 70px);
+    }
+    
+    .sensor-block {
+      background: white;
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .sensor-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      margin: 2px 0;
+    }
+    
+    .sensor-label {
+      font-weight: bold;
+      font-size: 24px;
+      color: var(--primary);
+    }
+    
+    .sensor-value {
+      font-weight: bold;
+      font-size: 26px;
+      min-width: 65px;
+    }
+    
+    
+    .valor-maximo { color: #ff0000; }  /* MAXIMO */
+    .valor-minimo { color: #0066ff; } /* MINIMO */
+    .valor-normal { color: #00aa00; } /* NORMAL */
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <h2>MONITOR DE SENSORES</h2>
+      <p>Actualización cada 30 segundos</p>
+    </div>
+    
+    <div class="dashboard">
+      <!-- Bloques 1 al 8 -->
+      <div class="sensor-block">
+        <div class="sensor-row">
+          <span class="sensor-label">T1:</span>
+          <span class="sensor-value valor-normal" id="t1">--.-°C</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">H1:</span>
+          <span class="sensor-value valor-normal" id="h1">--.-%</span>
+        </div>
+      </div>
+      
+      
+      <div class="sensor-block">
+        <div class="sensor-row">
+          <span class="sensor-label">T2:</span>
+          <span class="sensor-value valor-normal" id="t2">--.-°C</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">H2:</span>
+          <span class="sensor-value valor-normal" id="h2">--.-%</span>
+        </div>
+      </div>
+      
+       <div class="sensor-block">
+        <div class="sensor-row">
+          <span class="sensor-label">T3:</span>
+          <span class="sensor-value valor-normal" id="t3">--.-°C</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">H3:</span>
+          <span class="sensor-value valor-normal" id="h3">--.-%</span>
+        </div>
+      </div>
+
+       <div class="sensor-block">
+        <div class="sensor-row">
+          <span class="sensor-label">T4:</span>
+          <span class="sensor-value valor-normal" id="t4">--.-°C</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">H4:</span>
+          <span class="sensor-value valor-normal" id="h4">--.-%</span>
+        </div>
+      </div>
+
+       <div class="sensor-block">
+        <div class="sensor-row">
+          <span class="sensor-label">T5:</span>
+          <span class="sensor-value valor-normal" id="t5">--.-°C</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">H5:</span>
+          <span class="sensor-value valor-normal" id="h5">--.-%</span>
+        </div>
+      </div>
+
+       <div class="sensor-block">
+        <div class="sensor-row">
+          <span class="sensor-label">T6:</span>
+          <span class="sensor-value valor-normal" id="t6">--.-°C</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">H6:</span>
+          <span class="sensor-value valor-normal" id="h6">--.-%</span>
+        </div>
+      </div>
+
+       <div class="sensor-block">
+        <div class="sensor-row">
+          <span class="sensor-label">T7:</span>
+          <span class="sensor-value valor-normal" id="t7">--.-°C</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">H7:</span>
+          <span class="sensor-value valor-normal" id="h7">--.-%</span>
+        </div>
+      </div>
+
+       <div class="sensor-block">
+        <div class="sensor-row">
+          <span class="sensor-label">T8:</span>
+          <span class="sensor-value valor-normal" id="t8">--.-°C</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">H8:</span>
+          <span class="sensor-value valor-normal" id="h8">--.-%</span>
+        </div>
+      </div>
+     
+    </div>
+  </div>
+
+  <script>
+  if (!!window.EventSource) {
+    var source = new EventSource('/events');
+    
+    // Variables globales
+    var allValues = {
+      temp: {},
+      hum: {}
+    };
+    
+    // Función para encontrar maximos y minimos
+    function findExtremes(data) {
+      let tempValues = Object.values(allValues.temp);
+      let humValues = Object.values(allValues.hum);
+      
+      let maxTemp = Math.max(...tempValues);
+      let minTemp = Math.min(...tempValues);
+      let maxHum = Math.max(...humValues);
+      let minHum = Math.min(...humValues);
+      
+      return { maxTemp, minTemp, maxHum, minHum };
+    }
+    
+    source.addEventListener('new_readings', function(e) {
+      var obj = JSON.parse(e.data);
+      console.log("Datos recibidos:", obj);
+      
+      //Actualizar almacén de valores
+      allValues.temp[obj.id] = obj.temperature;
+      allValues.hum[obj.id] = obj.humidity;
+      
+      //Actualizar displays
+      document.getElementById("t"+obj.id).textContent = obj.temperature.toFixed(1)+"°C";
+      document.getElementById("h"+obj.id).textContent = obj.humidity.toFixed(1)+"%";
+      
+      // Nuevos extremos
+      let extremes = findExtremes(allValues);
+      console.log("Extremos actuales:", extremes);
+      
+      //Resetear todos los colores 
+      for(var i = 1; i <= 8; i++) {
+        if(document.getElementById("t"+i)) {
+          document.getElementById("t"+i).className = "sensor-value valor-normal";
+        }
+        if(document.getElementById("h"+i)) {
+          document.getElementById("h"+i).className = "sensor-value valor-normal";
+        }
+      }
+      
+      // Aplicacion de colores maximos, minimos, normales
+      for(var id in allValues.temp) {
+        if(allValues.temp[id] === extremes.maxTemp) {
+          document.getElementById("t"+id).className = "sensor-value valor-maximo";
+        } else if(allValues.temp[id] === extremes.minTemp) {
+          document.getElementById("t"+id).className = "sensor-value valor-minimo";
+        }
+      }
+      
+      for(var id in allValues.hum) {
+        if(allValues.hum[id] === extremes.maxHum) {
+          document.getElementById("h"+id).className = "sensor-value valor-maximo";
+        } else if(allValues.hum[id] === extremes.minHum) {
+          document.getElementById("h"+id).className = "sensor-value valor-minimo";
+        }
+      }
+    });
+  }
+  </script>
+</body>
+</html>
